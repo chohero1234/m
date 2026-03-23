@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 공학개론 5조</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @keyframes float {
+          0%, 100% { transform: translate(0, 0); }
+          50% { transform: translate(40px, -20px); }
+        }
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.4; transform: scale(0.8); }
+          50% { opacity: 1; transform: scale(1.3); }
+        }
+        @keyframes pop-in {
+          0% { transform: scale(0.8); opacity: 0; }
+          70% { transform: scale(1.1); }
+          100% { transform: scale(1); opacity: 1; }
+        }
+        body { cursor: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { User, Users, MessageSquare, Sparkles, Plus, HelpCircle, Settings, X, MousePointer2, Check, Star } = lucide;
+
+        const App = () => {
+          const [messages, setMessages] = useState([]);
+          const [isTyping, setIsTyping] = useState(false);
+          const [showHelpModal, setShowHelpModal] = useState(false);
+          const [showSettingsModal, setShowSettingsModal] = useState(false);
+          const [language, setLanguage] = useState('ko');
+          const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+
+          const scrollEndRef = useRef(null);
+
+          useEffect(() => {
+            scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
+          }, [messages, isTyping]);
+
+          const translations = {
+            ko: {
+              newChat: "새 채팅",
+              recent: "최근 대화",
+              help: "도움말",
+              settings: "설정",
+              title: "AI 공학개론 5조",
+              inputPlaceholder: "궁금한 항목을 선택해주세요",
+              typing: "입력 중...",
+              langSelect: "언어 설정",
+              close: "닫기",
+              confirm: "확인",
+              helpTitle: "도움말",
+              helpContent1: "우리 조원들의 정보와 소개를 확인하실 수 있습니다.",
+              helpContent2: "좌측 하단 설정에서 언어를 변경해보세요."
+            },
+            en: {
+              newChat: "New Chat",
+              recent: "Recent",
+              help: "Help",
+              settings: "Settings",
+              title: "AI Team 5",
+              inputPlaceholder: "Select an item to chat",
+              typing: "Typing...",
+              langSelect: "Language",
+              close: "Close",
+              confirm: "OK",
+              helpTitle: "Help",
+              helpContent1: "You can check our team information and roles.",
+              helpContent2: "You can change language in settings."
+            }
+          };
+
+          const t = translations[language];
+
+          useEffect(() => {
+            const handleMouseMove = (e) => setMousePos({ x: e.clientX, y: e.clientY });
+            window.addEventListener('mousemove', handleMouseMove);
+            return () => {
+              window.removeEventListener('mousemove', handleMouseMove);
+            };
+          }, []);
+
+          const teamData = {
+            teamInfo: {
+              id: 'team',
+              question: language === 'ko' ? "우리 조 전체 소개" : "About our team",
+              answer: "안녕하세요! 저희는 'AI 공학개론' 5조입니다. 바이오메디컬공학부와 자율전공학부의 만남으로 구성되었습니다. \n\n\"우리가 세상을 구하진 않지만, 과제는 구한다!\" \n\n저희 팀은 서로서로 친해지며 앞으로 있을 활동도 열심히 참여하겠습니다!",
+              image: "https://i.postimg.cc/wjn6Rs5B/Kakao-Talk-20260323-182324252.png",
+              neonColor: "blue"
+            },
+            members: [
+              { id: 1, name: "조영웅", role: "조장", question: "조장 조영웅님은?", answer: "[리더십 설탕 MAX] 자율전공의 유연함으로 모든 과제 빌런을 물리치는 팀의 든든한 리더, 블로섬 담당입니다!", image: "https://i.postimg.cc/hzDL4ysX/Kakao-Talk-20260323-180255097-02.png", neonColor: "pink" },
+              { id: 2, name: "박선주", role: "조원", question: "조원 박선주님은?", answer: "[친화력 스파이스 MAX] 바이오 전공 지식에 긍정 에너지를 섞어 팀의 사기를 높이는 러블리 버블 담당입니다!", image: "https://i.postimg.cc/gXzVcSsv/Kakao-Talk-20260323-180255097-03.png", neonColor: "blue" },
+              { id: 4, name: "신가연", role: "조원", question: "조원 신가연님은?", answer: "[집중력 케미컬 X MAX] 맡은 임무는 절대 놓치지 않는 정밀 타격 능력, 팀의 화력을 책임지는 버터컵 담당입니다!", image: "https://i.postimg.cc/k6JQM1sK/Kakao-Talk-20260323-180255097.png", neonColor: "green" },
+              { id: 3, name: "박효빈", role: "조원", question: "조원 박효빈님은?", answer: "[통찰력 마법 가루 MAX] 복잡한 자료 속에서 정답만 쏙쏙 뽑아내는 천재적인 브레인, 팀의 비밀 병기입니다!", image: "https://i.postimg.cc/YGr62nRN/Kakao-Talk-20260323-180255097-01.png", neonColor: "purple" }
+            ]
+          };
+
+          const getNeonStyles = (color) => {
+            const styles = {
+              pink: "border-pink-600 shadow-[0_5px_15px_rgba(219,39,119,0.3)] bg-white hover:bg-pink-50",
+              blue: "border-blue-600 shadow-[0_5px_15px_rgba(37,99,235,0.3)] bg-white hover:bg-blue-50",
+              purple: "border-purple-600 shadow-[0_5px_15px_rgba(147,51,234,0.3)] bg-white hover:bg-purple-50",
+              green: "border-green-600 shadow-[0_5px_15px_rgba(22,163,74,0.3)] bg-white hover:bg-green-50"
+            };
+            return styles[color] || "";
+          };
+
+          const getGlowEffect = (color) => {
+            const glows = {
+              pink: "bg-pink-500 shadow-[0_0_60px_30px_rgba(219,39,119,0.6)]",
+              blue: "bg-blue-500 shadow-[0_0_60px_30px_rgba(37,99,235,0.6)]",
+              purple: "bg-purple-500 shadow-[0_0_60px_30px_rgba(147,51,234,0.6)]",
+              green: "bg-green-500 shadow-[0_0_60px_30px_rgba(22,163,74,0.6)]"
+            };
+            return glows[color] || "bg-white shadow-[0_0_60px_30px_rgba(255,255,255,0.5)]";
+          };
+
+          const getIconColor = (color) => {
+            const colors = {
+              pink: "text-pink-600",
+              blue: "text-blue-600",
+              purple: "text-purple-600",
+              green: "text-green-600"
+            };
+            return colors[color] || "text-gray-500";
+          };
+
+          const typeResponse = (fullText, name, image, isTeam, neonColor) => {
+            setIsTyping(true);
+            let i = 0;
+            const interval = setInterval(() => {
+              i++;
+              if (i >= fullText.length) {
+                clearInterval(interval);
+                setIsTyping(false);
+                setMessages(prev => [...prev, { type: 'bot', text: fullText, name, image, isTeam, neonColor }]);
+              }
+            }, 15);
+          };
+
+          const handleQuestionClick = (q, a, name, image, isTeam = false, neonColor = 'blue') => {
+            if (isTyping) return;
+            setMessages(prev => [...prev, { type: 'user', text: q }]);
+            setTimeout(() => typeResponse(a, name, image, isTeam, neonColor), 400);
+          };
+
+          const [stars] = useState(() => [...Array(25)].map((_, i) => ({
+            id: i,
+            top: `${Math.random() * 100}%`,
+            left: `${Math.random() * 100}%`,
+            size: Math.random() * 5 + 6,
+            delay: `${Math.random() * 5}s`,
+            duration: `${Math.random() * 2 + 1}s`
+          })));
+
+          return (
+            <div className="flex h-screen bg-[#4b8df8] text-[#1f1f1f] font-sans relative select-none overflow-hidden">
+              {/* Background Elements */}
+              <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                <div className="absolute top-[10%] left-[-5%] w-60 h-32 bg-white rounded-full blur-3xl opacity-50 animate-[float_10s_ease-in-out_infinite]"></div>
+                <div className="absolute top-[50%] left-[80%] w-72 h-40 bg-white rounded-full blur-3xl opacity-40 animate-[float_15s_ease-in-out_infinite_reverse]"></div>
+                
+                {stars.map((별) => (
+                  <div 
+                    key={star.id} 
+                    className="absolute animate-[twinkle_infinite_ease-in-out]"
+                    style={{
+                      top: star.top,
+                      left: star.left,
+                      animationDelay: star.delay,
+                      animationDuration: star.duration,
+                      animationName: 'twinkle'
+                    }}
+                  >
+                    <Star 
+                      size={star.size} 
+                      className="text-yellow-300 fill-yellow-400"
+                      style={{ filter: 'drop-shadow(0 0 8px rgba(255, 230, 0, 0.9))' }}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Mouse Pointer */}
+              <div className="fixed pointer-events-none z-[9999] transition-transform duration-75 ease-out" style={{ left: mousePos.x, top: mousePos.y, transform: 'translate(-50%, -50%)' }}>
+                <div className="w-5 h-5 bg-white rounded-full border-2 border-yellow-400 shadow-[0_0_15px_rgba(255,255,255,1)]"></div>
+              </div>
+
+              {/* Sidebar */}
+              <aside className="hidden md:flex flex-col w-52 p-4 z-10">
+                <button onClick={() => window.open('https://gemini.google.com', '_blank')} className="flex items-center gap-2 bg-pink-500 rounded-xl px-4 py-3 mb-6 hover:bg-pink-400 transition-all shadow-[0_4px_0_rgb(190,24,93)] active:translate-y-1 active:shadow-none group border-2 border-white">
+                  <Plus size={18} className="text-white group-hover:rotate-90 transition-transform" />
+                  <span className="text-sm font-black text-white tracking-tight">{t.newChat}</span>
+                </button>
+                
+                <div className="flex-1 space-y-2">
+                  <p className="text-[10px] font-black text-white px-2 py-1 uppercase tracking-widest drop-shadow-md">{t.recent}</p>
+                  <button onClick={() => setMessages([])} className="w-full flex items-center gap-2 p-3 rounded-xl bg-white border-2 border-blue-600 shadow-[0_4px_0_rgb(37,99,235)] hover:bg-blue-50 transition-colors">
+                    <MessageSquare size={16} className="text-blue-600" />
+                    <span className="text-[10px] truncate font-black text-blue-900">{t.title}</span>
+                  </button>
+                </div>
+
+                <div className="space-y-1 pt-3 border-t-2 border-white/20 mt-3">
+                  <button onClick={() => setShowHelpModal(true)} className="flex items-center gap-2 w-full p-2 text-xs font-black text-white hover:scale-105 transition-transform"><HelpCircle size={18} /> {t.help}</button>
+                  <button onClick={() => setShowSettingsModal(true)} className="flex items-center gap-2 w-full p-2 text-xs font-black text-white hover:scale-105 transition-transform"><Settings size={18} /> {t.settings}</button>
+                </div>
+              </aside>
+
+              {/* Main Content Area */}
+              <main className="flex-1 flex flex-col bg-white md:m-4 md:rounded-[3rem] shadow-[0_20px_60px_rgba(0,0,0,0.2)] overflow-hidden z-10 border-4 border-white">
+                <header className="flex items-center justify-between px-8 py-4 border-b-4 border-blue-50">
+                  <div className="flex items-center gap-3 cursor-pointer group" onClick={() => setMessages([])}>
+                    <div className="w-9 h-9 bg-gradient-to-br from-pink-500 via-blue-500 to-indigo-600 rounded-xl flex items-center justify-center text-white font-black shadow-lg group-hover:rotate-12 transition-transform text-base border-2 border-white">5</div>
+                    <span className="text-lg font-black tracking-tighter text-gray-800">{t.title}</span>
+                  </div>
+                  <div className="w-9 h-9 rounded-full bg-pink-500 flex items-center justify-center text-[10px] text-white font-black shadow-lg border-2 border-white ring-4 ring-pink-50">U</div>
+                </header>
+
+                <div className="flex-1 overflow-y-auto px-4 md:px-10 bg-[#f8fbff]">
+                  {messages.length === 0 ? (
+                    <div className="h-full flex flex-col justify-center max-w-2xl mx-auto space-y-4 py-4">
+                      <div className="grid grid-cols-1 gap-3 animate-[pop-in_0.6s_ease-out]">
+                        <button 
+                          onClick={() => handleQuestionClick(teamData.teamInfo.question, teamData.teamInfo.answer, "Team 5", teamData.teamInfo.image, true, teamData.teamInfo.neonColor)} 
+                          className="p-4 rounded-[1.8rem] border-4 border-blue-500 bg-white transition-all hover:scale-[1.02] active:scale-95 text-left group shadow-[0_6px_0_rgb(37,99,235)] flex items-center justify-between"
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner">
+                              <Users size={20} className="text-white"/>
+                            </div>
+                            <p className="font-black text-lg text-blue-900">{teamData.teamInfo.question}</p>
+                          </div>
+                          <Sparkles size={20} className="text-yellow-400 fill-yellow-400 group-hover:rotate-45 transition-transform" />
+                        </button>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          {teamData.members.map(m => (
+                            <button 
+                              key={m.id} 
+                              onClick={() => handleQuestionClick(m.question, m.answer, m.name, m.image, false, m.neonColor)} 
+                              className={`p-4 rounded-[1.8rem] border-4 transition-all hover:scale-[1.03] active:scale-95 text-left group flex flex-col justify-between h-32 ${getNeonStyles(m.neonColor)}`}
+                              style={{ boxShadow: `0 6px 0 ${m.neonColor === 'pink' ? '#db2777' : m.neonColor === 'blue' ? '#2563eb' : m.neonColor === 'green' ? '#16a34a' : '#9333ea'}` }}
+                            >
+                              <p className={`font-black text-sm leading-tight ${getIconColor(m.neonColor)}`}>{m.question}</p>
+                              <div className="flex items-center gap-2 mt-1 bg-gray-50/80 p-1.5 rounded-2xl border-2 border-gray-100">
+                                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center bg-white shadow-md border-2 border-current ${getIconColor(m.neonColor)}`}>
+                                    <User size={14} />
+                                 </div>
+                                 <div className="flex flex-col">
+                                    <span className={`text-[13px] font-black leading-none ${getIconColor(m.neonColor)}`}>{m.name}</span>
+                                    <span className={`text-[9px] font-bold uppercase tracking-widest opacity-70 ${getIconColor(m.neonColor)}`}>{m.role}</span>
+                                 </div>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="max-w-2xl mx-auto py-6 space-y-8">
+                      {messages.map((msg, idx) => (
+                        <div key={idx} className={`flex gap-4 ${msg.type === 'user' ? 'flex-row-reverse' : 'flex-row'} animate-[pop-in_0.4s_ease-out]`}>
+                          <div className={`w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center font-black text-[10px] border-2 border-white ${msg.type === 'bot' ? 'bg-gradient-to-br from-pink-500 to-pink-700 text-white shadow-lg' : 'bg-blue-600 text-white shadow-lg'}`}>
+                            {msg.type === 'bot' ? <Sparkles size={16}/> : 'U'}
+                          </div>
+                          <div className={`flex flex-col gap-1.5 ${msg.type === 'user' ? 'items-end' : 'items-start'} flex-1`}>
+                            {msg.type === 'bot' && <span className="text-[10px] font-black text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full border border-pink-100 uppercase tracking-tighter">{msg.name}</span>}
+                            <div className={`${msg.type === 'user' ? 'bg-blue-600 text-white shadow-[0_4px_0_rgb(29,78,216)]' : 'bg-white border-4 border-pink-100 text-gray-800 shadow-xl'} px-4 py-3 rounded-[1.5rem]`}>
+                              <p className="text-sm leading-relaxed whitespace-pre-wrap font-black">{msg.text}</p>
+                            </div>
+                            {msg.type === 'bot' && msg.image && (
+                              <div className="mt-4 w-full flex justify-start relative px-4">
+                                <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4/5 h-4/5 blur-[40px] opacity-70 transition-all duration-700 rounded-full animate-pulse ${getGlowEffect(msg.neonColor)}`}></div>
+                                <div className={`relative z-10 ${msg.isTeam ? 'max-w-xs' : 'max-w-[150px]'} w-full overflow-hidden rounded-[2rem] border-8 border-white shadow-2xl transition-transform hover:scale-105 duration-500`}>
+                                  <img src={msg.image} className="w-full h-auto object-contain" alt={msg.name} />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                      {isTyping && (
+                        <div className="flex gap-4">
+                           <div className="w-9 h-9 rounded-xl bg-pink-500 flex items-center justify-center animate-bounce border-2 border-white shadow-lg"><Sparkles size={16} className="text-white"/></div>
+                           <div className="bg-white border-4 border-pink-100 px-5 py-3 rounded-[1.5rem] w-32 h-10 shadow-xl animate-pulse"></div>
+                        </div>
+                      )}
+                      <div ref={scrollEndRef} />
+                    </div>
+                  )}
+                </div>
+
+                <div className="px-8 pb-6 bg-white">
+                  <div className="max-w-2xl mx-auto mt-4 relative group">
+                    <div className="absolute -inset-1 bg-gradient-to-r from-pink-500 via-blue-500 to-indigo-600 rounded-[2rem] blur opacity-25 group-hover:opacity-50 transition-opacity"></div>
+                    <div className="relative flex items-center bg-[#f0f4f8] rounded-[1.8rem] px-6 py-3 border-4 border-white shadow-2xl">
+                      <input type="text" placeholder={t.inputPlaceholder} className="bg-transparent flex-1 outline-none text-[11px] font-black text-gray-800 placeholder:text-gray-400" readOnly />
+                      <div className="w-9 h-9 bg-pink-600 rounded-xl flex items-center justify-center text-white shadow-lg border-2 border-white rotate-3 hover:rotate-0 transition-transform"><MousePointer2 size={16} /></div>
+                    </div>
+                  </div>
+                  <p className="text-center text-[9px] text-blue-900 mt-4 font-black uppercase tracking-[0.3em] drop-shadow-sm opacity-60">★ Powerpuff Team 5 ★</p>
+                </div>
+              </main>
+
+              {/* Modals */}
+              {(showSettingsModal || showHelpModal) && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-blue-900/40 backdrop-blur-lg p-4" onClick={() => {setShowSettingsModal(false); setShowHelpModal(false);}}>
+                  <div className="bg-white rounded-[3rem] p-10 max-w-sm w-full shadow-[0_25px_0_rgba(0,0,0,0.1)] border-8 border-white animate-[pop-in_0.3s_ease-out]" onClick={e => e.stopPropagation()}>
+                    <div className="flex justify-between items-center mb-8">
+                      <h3 className="text-xl font-black text-gray-800 tracking-tight">{showSettingsModal ? t.settings : t.helpTitle}</h3>
+                      <button onClick={() => {setShowSettingsModal(false); setShowHelpModal(false);}} className="p-2 bg-gray-100 hover:bg-pink-100 hover:text-pink-600 rounded-2xl transition-colors"><X size={20}/></button>
+                    </div>
+                    {showSettingsModal ? (
+                      <div className="space-y-6">
+                         <p className="text-xs font-black text-gray-400 px-1 uppercase tracking-widest">{t.langSelect}</p>
+                         <div className="grid grid-cols-2 gap-3">
+                           <button onClick={() => setLanguage('ko')} className={`flex items-center justify-center gap-1 py-4 rounded-2xl font-black text-sm transition-all border-4 ${language === 'ko' ? 'bg-pink-500 text-white border-pink-200 shadow-lg' : 'bg-gray-50 text-gray-400 border-transparent'}`}>KOR</button>
+                           <button onClick={() => setLanguage('en')} className={`flex items-center justify-center gap-1 py-4 rounded-2xl font-black text-sm transition-all border-4 ${language === 'en' ? 'bg-blue-500 text-white border-blue-200 shadow-lg' : 'bg-gray-50 text-gray-400 border-transparent'}`}>ENG</button>
+                         </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-6">
+                        <p className="text-sm leading-relaxed font-black text-pink-700 bg-pink-50 p-6 rounded-3xl border-2 border-pink-100">{t.helpContent1}</p>
+                        <button onClick={() => setShowHelpModal(false)} className="w-full py-4 bg-pink-500 text-white rounded-3xl font-black shadow-[0_6px_0_rgb(190,24,93)] text-xs uppercase tracking-widest hover:translate-y-0.5 hover:shadow-[0_4px_0_rgb(190,24,93)] transition-all">OK! LET'S GO</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
